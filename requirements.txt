@@ -1,0 +1,6 @@
+flask
+feedparser
+bertopic
+sentence-transformers
+scikit-learn
+pandas

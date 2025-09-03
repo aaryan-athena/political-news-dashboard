@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧠 Political News Bias Dashboard (India)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <i class="fas fa-brain"></i>
+                <span>Political News Bias Dashboard</span>
+            </div>
+            <div class="nav-controls">
+                <div class="time-selector">
+                    <label for="days">📅 Days to look back:</label>
+                    <select id="days" onchange="loadArticles()">
+                        <option value="1">1 Day</option>
+                        <option value="3" selected>3 Days</option>
+                        <option value="5">5 Days</option>
+                        <option value="7">7 Days</option>
+                    </select>
+                </div>
+                <button class="refresh-btn" onclick="loadArticles()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="container">
+            <!-- Loading spinner -->
+            <div id="loading" class="loading-overlay">
+                <div class="spinner">
+                    <i class="fas fa-newspaper"></i>
+                    <p>Fetching and analyzing articles...</p>
+                </div>
+            </div>
+
+            <!-- Error message -->
+            <div id="error-message" class="error-message" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <span id="error-text"></span>
+            </div>
+
+            <!-- Dashboard header -->
+            <div class="dashboard-header">
+                <h1>🧠 Political News Bias Dashboard (India)</h1>
+                <p class="dashboard-subtitle">Real-time analysis of political bias across major Indian news sources</p>
+                
+                <!-- Bias Information Panel -->
+                <div class="bias-info-panel">
+                    <div class="bias-info-item">
+                        <div class="bias-color left-color"></div>
+                        <div class="bias-details">
+                            <span class="bias-title">LEFT LEANING</span>
+                            <span class="bias-description">Pro-progressive, liberal viewpoints</span>
+                        </div>
+                    </div>
+                    <div class="bias-info-item">
+                        <div class="bias-color center-color"></div>
+                        <div class="bias-details">
+                            <span class="bias-title">CENTER</span>
+                            <span class="bias-description">Balanced, neutral reporting</span>
+                        </div>
+                    </div>
+                    <div class="bias-info-item">
+                        <div class="bias-color right-color"></div>
+                        <div class="bias-details">
+                            <span class="bias-title">RIGHT LEANING</span>
+                            <span class="bias-description">Pro-conservative viewpoints</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="stats" class="stats-container" style="display: none;">
+                    <div class="stat-item">
+                        <div class="stat-icon">📰</div>
+                        <span class="stat-number" id="total-articles">0</span>
+                        <span class="stat-label">Total Articles</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">🏷️</div>
+                        <span class="stat-number" id="total-topics">0</span>
+                        <span class="stat-label">Topics Identified</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">⚖️</div>
+                        <span class="stat-number" id="bias-balance">0%</span>
+                        <span class="stat-label">Balance Score</span>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-icon">📊</div>
+                        <span class="stat-number" id="coverage-score">0%</span>
+                        <span class="stat-label">Coverage Diversity</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall bias temperature bar -->
+            <div id="overall-bias" class="bias-section" style="display: none;">
+                <h2>📊 Overall Political Bias Temperature</h2>
+                <p class="section-description">This chart shows the distribution of political bias across all analyzed articles</p>
+                
+                <div class="temperature-bar-container">
+                    <div class="temperature-labels">
+                        <span class="temp-label-left">More Liberal</span>
+                        <span class="temp-label-center">Neutral</span>
+                        <span class="temp-label-right">More Conservative</span>
+                    </div>
+                    <div class="temperature-bar" id="overall-temp-bar">
+                        <div class="temp-segment left" id="overall-left">
+                            <span class="temp-label">LEFT</span>
+                            <span class="temp-percent" id="overall-left-percent">0%</span>
+                            <div class="temp-tooltip">
+                                <strong>Left-leaning sources include:</strong><br>
+                                • The Wire<br>
+                                • NDTV<br>
+                                • Hindustan Times
+                            </div>
+                        </div>
+                        <div class="temp-segment center" id="overall-center">
+                            <span class="temp-label">CENTER</span>
+                            <span class="temp-percent" id="overall-center-percent">0%</span>
+                            <div class="temp-tooltip">
+                                <strong>Center sources include:</strong><br>
+                                • Times of India<br>
+                                • India Today<br>
+                                • The Hindu<br>
+                                • Deccan Herald
+                            </div>
+                        </div>
+                        <div class="temp-segment right" id="overall-right">
+                            <span class="temp-label">RIGHT</span>
+                            <span class="temp-percent" id="overall-right-percent">0%</span>
+                            <div class="temp-tooltip">
+                                <strong>Right-leaning sources include:</strong><br>
+                                • OpIndia<br>
+                                • Times Now
+                            </div>
+                        </div>
+                    </div>
+                    <div class="temperature-insights" id="temperature-insights">
+                        <!-- Dynamic insights will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source credibility section -->
+            <div id="source-credibility" class="source-section" style="display: none;">
+                <h2>🏛️ News Source Analysis</h2>
+                <p class="section-description">Understanding the political lean and credibility of each news source</p>
+                <div id="sources-grid" class="sources-grid">
+                    <!-- Sources will be populated here -->
+                </div>
+            </div>
+
+            <!-- Blindspots section -->
+            <div id="blindspots-section" class="blindspots-section" style="display: none;">
+                <h2>⚠️ Potential Bias Blindspots</h2>
+                <p class="section-description">Topics that may be receiving biased coverage or lack diverse perspectives</p>
+                <div id="blindspots-container" class="blindspots-container">
+                    <!-- Blindspots will be populated here -->
+                </div>
+            </div>
+
+            <!-- Topics section -->
+            <div id="topics-section" class="topics-section" style="display: none;">
+                <h2>📰 Topics with Bias Distribution</h2>
+                <div id="topics-container" class="topics-container">
+                    <!-- Topics will be populated here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Political News Bias Dashboard. Data aggregated from multiple Indian news sources.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
