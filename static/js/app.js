@@ -17,6 +17,17 @@ document.addEventListener('DOMContentLoaded', function() {
     loadArticles();
 });
 
+// Firebase analytics helper (compat layer)
+function logAnalyticsEvent(name, params) {
+    try {
+        if (window.firebase && firebase.analytics) {
+            firebase.analytics().logEvent(name, params || {});
+        }
+    } catch (e) {
+        // ignore if analytics not configured
+    }
+}
+
 // Load articles from the API
 async function loadArticles() {
     const days = document.getElementById('days').value;
@@ -38,6 +49,8 @@ async function loadArticles() {
         
         currentData = data;
         renderDashboard(data);
+        // Log analytics event for refresh
+        logAnalyticsEvent('articles_fetch', {days: Number(days), total: data.total_articles || 0});
         
     } catch (error) {
         console.error('Error loading articles:', error);
@@ -273,6 +286,17 @@ function renderTopics(topics) {
             </div>
         `;
     }).join('');
+
+    // Attach click handlers for analytics: log when a topic card is clicked
+    setTimeout(() => {
+        document.querySelectorAll('.topic-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                const titleEl = card.querySelector('.topic-title');
+                const topicName = titleEl ? titleEl.textContent.trim() : 'unknown';
+                logAnalyticsEvent('topic_click', {topic: topicName});
+            });
+        });
+    }, 100);
 }
 
 // Helper functions

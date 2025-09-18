@@ -186,5 +186,48 @@
     </footer>
 
     <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    <!-- Firebase + Analytics loader -->
+    <script>
+        async function initFirebase() {
+            try {
+                const resp = await fetch('/api/firebase-config');
+                const data = await resp.json();
+                if (!data.firebase) return console.warn('Firebase config not provided');
+
+                const cfg = data.firebase;
+
+                // Load Firebase SDKs
+                const s1 = document.createElement('script');
+                s1.src = 'https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js';
+                document.head.appendChild(s1);
+
+                const s2 = document.createElement('script');
+                s2.src = 'https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics-compat.js';
+                document.head.appendChild(s2);
+
+                s2.onload = () => {
+                    // Initialize Firebase
+                    if (window.firebase) {
+                        firebase.initializeApp(cfg);
+                        if (cfg.measurementId) {
+                            try {
+                                firebase.analytics();
+                                console.info('Firebase analytics initialized');
+                                // Log a page_view event
+                                firebase.analytics().logEvent('page_view', {path: location.pathname});
+                            } catch (e) {
+                                console.warn('Analytics not available:', e);
+                            }
+                        }
+                    }
+                };
+            } catch (e) {
+                console.warn('Failed to initialize Firebase:', e);
+            }
+        }
+
+        // Try to initialize Firebase after DOM ready
+        document.addEventListener('DOMContentLoaded', initFirebase);
+    </script>
 </body>
 </html>

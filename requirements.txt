@@ -4,3 +4,4 @@ bertopic
 sentence-transformers
 scikit-learn
 pandas
+python-dotenv
